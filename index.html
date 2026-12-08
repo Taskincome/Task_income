@@ -2,151 +2,298 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Task_income Dashboard</title>
-<style>
-body{margin:0;background:#f1f5f9;font-family:Arial;color:#18352a}
-header{background:#087c52;color:white;padding:20px;text-align:center}
-main{max-width:500px;margin:auto;padding:16px}
-.card{background:white;padding:18px;margin:14px 0;border-radius:13px;box-shadow:0 2px 8px #0001}
-button{padding:12px;border:0;border-radius:8px;background:#087c52;color:white;font-weight:bold;cursor:pointer}
-.task button{width:100%;margin-top:10px}
-#message{color:#087c52;text-align:center}
-.hidden{display:none}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Income</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #172033;
+    }
+    .container {
+      max-width: 500px;
+      margin: 25px auto;
+    }
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 12px #00000012;
+    }
+    h1, h2 { text-align: center; }
+    input, button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 10px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    input { border: 1px solid #cbd5e1; }
+    button {
+      border: 0;
+      background: #087e5b;
+      color: white;
+      font-weight: bold;
+    }
+    button.secondary { background: #334155; }
+    .hidden { display: none; }
+    .task {
+      border: 1px solid #e2e8f0;
+      padding: 13px;
+      border-radius: 9px;
+      margin-top: 12px;
+    }
+    .message {
+      text-align: center;
+      color: #b91c1c;
+      overflow-wrap: anywhere;
+    }
+  </style>
 </head>
 <body>
 
-<header>
-<h2>Task_income</h2>
-<p>Welcome to your Dashboard</p>
-</header>
+<div class="container">
+  <h1>Task Income</h1>
 
-<main>
-<section id="authBox" class="card">
-<h3>Login</h3>
-<input id="phoneInput" placeholder="মোবাইল নম্বর"
-style="width:100%;padding:12px;box-sizing:border-box">
-<input id="passInput" type="password" placeholder="Password"
-style="width:100%;padding:12px;box-sizing:border-box;margin-top:10px">
-<button onclick="login()" style="width:100%;margin-top:10px">Login</button>
-<p id="message"></p>
-</section>
+  <section id="authSection" class="card">
+    <h2>রেজিস্ট্রেশন</h2>
 
-<section id="dashboard" class="hidden">
-<div class="card">
-<h3>স্বাগতম!</h3>
-<p>মোবাইল: <b id="userPhone"></b></p>
-<h3>আপনার ব্যালেন্স: ৳0.00</h3>
-<button onclick="logout()">Logout</button>
+    <input id="regPhone" type="tel"
+      placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
+
+    <input id="regPassword" type="password"
+      placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+
+    <button id="registerBtn">নতুন অ্যাকাউন্ট খুলুন</button>
+
+    <hr style="margin:22px 0">
+
+    <h2>লগইন</h2>
+
+    <input id="loginPhone" type="tel"
+      placeholder="মোবাইল নম্বর">
+
+    <input id="loginPassword" type="password"
+      placeholder="পাসওয়ার্ড">
+
+    <button id="loginBtn">লগইন করুন</button>
+
+    <p id="authMessage" class="message"></p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="card">
+      <h2>আমার ড্যাশবোর্ড</h2>
+      <p id="welcomeText" style="text-align:center"></p>
+      <h2>ব্যালেন্স: ৳0.00</h2>
+      <button id="logoutBtn" class="secondary">লগআউট</button>
+    </div>
+
+    <div class="card">
+      <h2>উপলব্ধ টাস্ক</h2>
+      <div id="taskList">টাস্ক লোড হচ্ছে...</div>
+    </div>
+  </section>
 </div>
-
-<div class="card">
-<h3>Daily Tasks</h3>
-<div id="tasks">টাস্ক লোড হচ্ছে...</div>
-</div>
-</section>
-</main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const URL="https://gngbxrnxoroivgwlcisy.supabase.co";
-const KEY="sb_publishable_a6nmJ9WcX0yWMeroAuME7A_IMWqHIGe";
+(() => {
+  "use strict";
 
-const client=window.supabase.createClient(URL,KEY);
+  document.addEventListener("DOMContentLoaded", async () => {
 
-function normalizePhone(v){
-let p=v.trim().replace(/[\s-]/g,"");
-if(/^01\d{9}$/.test(p))p="88"+p;
-else if(/^\+8801\d{9}$/.test(p))p=p.slice(1);
-if(!/^8801\d{9}$/.test(p))throw Error("সঠিক মোবাইল নম্বর দিন");
-return p;
-}
+    const SUPABASE_URL = "https://gngbxrnxoroivgwlcisy.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_a6nmJ9WcX0yWMeroAuME7A_IMWqHIGe";
 
-function emailFromPhone(p){
-return p+"@taskincome-login.com";
-}
+    // Supabase client আগে তৈরি হচ্ছে
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-async function login(){
-try{
-const phone=normalizePhone(document.getElementById("phoneInput").value);
-const password=document.getElementById("passInput").value;
+    const $ = (id) => document.getElementById(id);
 
-const {data,error}=await client.auth.signInWithPassword({
-email:emailFromPhone(phone),password
-});
-if(error)throw error;
-showDashboard(phone);
-}catch(e){
-document.getElementById("message").textContent=e.message;
-}
-}
+    const authSection = $("authSection");
+    const dashboard = $("dashboard");
+    const authMessage = $("authMessage");
 
-function showDashboard(phone){
-document.getElementById("authBox").classList.add("hidden");
-document.getElementById("dashboard").classList.remove("hidden");
-document.getElementById("userPhone").textContent=phone;
-loadTasks();
-}
+    function phoneToEmail(phone) {
+      let number = phone.replace(/\D/g, "");
 
-async function loadTasks(){
-const box=document.getElementById("tasks");
-box.textContent="টাস্ক লোড হচ্ছে...";
+      if (number.startsWith("01") && number.length === 11) {
+        number = "88" + number;
+      }
 
-const {data,error}=await client
-.from("user_tasks")
-.select("id,title,description,reward")
-.eq("is_active",true)
-.order("id");
+      if (!number.startsWith("8801") || number.length !== 13) {
+        throw new Error("সঠিক বাংলাদেশি মোবাইল নম্বর দিন।");
+      }
 
-if(error){
-box.textContent="টাস্ক লোড হয়নি: "+error.message;
-return;
-}
+      return number + "@taskincome-login.com";
+    }
 
-if(!data.length){
-box.textContent="এখন কোনো টাস্ক নেই";
-return;
-}
+    function showMessage(message, success = false) {
+      authMessage.textContent = message;
+      authMessage.style.color = success ? "#087e5b" : "#b91c1c";
+    }
 
-box.innerHTML="";
+    function showDashboard(phone) {
+      authSection.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+      $("welcomeText").textContent = "স্বাগতম, " + phone;
+      loadTasks();
+    }
 
-data.forEach(task=>{
-const item=document.createElement("div");
-item.className="card task";
+    function showLogin() {
+      dashboard.classList.add("hidden");
+      authSection.classList.remove("hidden");
+    }
 
-const title=document.createElement("h4");
-title.textContent=task.title;
+    // Registration
+    $("registerBtn").addEventListener("click", async () => {
+      try {
+        showMessage("অ্যাকাউন্ট তৈরি হচ্ছে...", true);
 
-const desc=document.createElement("p");
-desc.textContent=task.description||"";
+        const phone = $("regPhone").value.trim();
+        const password = $("regPassword").value;
 
-const reward=document.createElement("p");
-reward.textContent="পুরস্কার: ৳"+Number(task.reward).toFixed(2);
+        if (password.length < 6) {
+          throw new Error("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+        }
 
-const note=document.createElement("p");
-note.textContent="এটি পরীক্ষামূলক টাস্ক।";
+        const email = phoneToEmail(phone);
 
-item.append(title,desc,reward,note);
-box.appendChild(item);
-});
-}
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { phone }
+          }
+        });
 
-async function logout(){
-const {error}=await client.auth.signOut();
-if(error){alert(error.message);return;}
-location.reload();
-}
+        if (error) throw error;
 
-async function checkSession(){
-const {data}=await client.auth.getSession();
-if(data.session){
-const phone=data.session.user.user_metadata.phone;
-showDashboard(phone||"");
-}
-}
-checkSession();
+        if (data.session) {
+          showDashboard(phone);
+          showMessage("রেজিস্ট্রেশন সফল হয়েছে।", true);
+        } else {
+          showMessage(
+            "অ্যাকাউন্ট তৈরি হয়েছে। এবার লগইন করুন।",
+            true
+          );
+        }
+
+      } catch (error) {
+        showMessage(error.message);
+      }
+    });
+
+    // Login
+    $("loginBtn").addEventListener("click", async () => {
+      try {
+        showMessage("লগইন হচ্ছে...", true);
+
+        const phone = $("loginPhone").value.trim();
+        const password = $("loginPassword").value;
+        const email = phoneToEmail(phone);
+
+        const { data, error } =
+          await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+          });
+
+        if (error) throw error;
+
+        showDashboard(phone);
+        showMessage("লগইন সফল হয়েছে।", true);
+
+      } catch (error) {
+        showMessage(error.message);
+      }
+    });
+
+    // Load tasks
+    async function loadTasks() {
+      const taskList = $("taskList");
+      taskList.textContent = "টাস্ক লোড হচ্ছে...";
+
+      const { data, error } = await supabaseClient
+        .from("user_tasks")
+        .select("id, title, description, reward")
+        .eq("is_active", true)
+        .order("id", { ascending: true });
+
+      if (error) {
+        taskList.textContent = "টাস্ক লোড হয়নি: " + error.message;
+        return;
+      }
+
+      taskList.replaceChildren();
+
+      if (!data || data.length === 0) {
+        taskList.textContent = "এখন কোনো টাস্ক নেই।";
+        return;
+      }
+
+      data.forEach((task) => {
+        const box = document.createElement("div");
+        box.className = "task";
+
+        const title = document.createElement("h3");
+        title.textContent = task.title;
+
+        const description = document.createElement("p");
+        description.textContent = task.description || "";
+
+        const reward = document.createElement("p");
+        reward.textContent = "পুরস্কার: ৳" + task.reward;
+
+        box.append(title, description, reward);
+        taskList.appendChild(box);
+      });
+    }
+
+    // Logout
+    $("logoutBtn").addEventListener("click", async () => {
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      showLogin();
+      showMessage("আপনি লগআউট করেছেন।", true);
+    });
+
+    // Check existing login session
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+      showMessage(sessionError.message);
+      return;
+    }
+
+    if (sessionData.session) {
+      const user = sessionData.session.user;
+      const phone = user.user_metadata?.phone || "";
+      showDashboard(phone);
+    } else {
+      showLogin();
+    }
+
+  });
+
+})();
 </script>
+
 </body>
 </html>
