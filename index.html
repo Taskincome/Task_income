@@ -2,241 +2,151 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Task_income</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #f1f5f9;
-      font-family: Arial, sans-serif;
-      color: #172033;
-    }
-    .container {
-      max-width: 420px;
-      margin: 35px auto;
-      background: white;
-      padding: 24px;
-      border-radius: 14px;
-      box-shadow: 0 4px 18px #0001;
-    }
-    h2 { text-align: center; color: #087c52; }
-    input, button {
-      width: 100%;
-      padding: 13px;
-      margin: 8px 0;
-      border-radius: 8px;
-      font-size: 16px;
-    }
-    input { border: 1px solid #ccd3dc; }
-    button {
-      border: 0;
-      background: #087c52;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button.secondary { background: #2563eb; }
-    button.logout { background: #dc2626; }
-    .hidden { display: none; }
-    #msg { text-align: center; color: #dc2626; }
-    .info {
-      background: #ecfdf5;
-      padding: 15px;
-      border-radius: 8px;
-      margin-top: 15px;
-    }
-    .switch { text-align: center; margin-top: 15px; }
-    .switch a { color: #087c52; cursor: pointer; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task_income Dashboard</title>
+<style>
+body{margin:0;background:#f1f5f9;font-family:Arial;color:#18352a}
+header{background:#087c52;color:white;padding:20px;text-align:center}
+main{max-width:500px;margin:auto;padding:16px}
+.card{background:white;padding:18px;margin:14px 0;border-radius:13px;box-shadow:0 2px 8px #0001}
+button{padding:12px;border:0;border-radius:8px;background:#087c52;color:white;font-weight:bold;cursor:pointer}
+.task button{width:100%;margin-top:10px}
+#message{color:#087c52;text-align:center}
+.hidden{display:none}
+</style>
 </head>
 <body>
 
-  <div class="container" id="authBox">
-    <h2>Task_income</h2>
+<header>
+<h2>Task_income</h2>
+<p>Welcome to your Dashboard</p>
+</header>
 
-    <div id="registerBox">
-      <h3>নতুন অ্যাকাউন্ট তৈরি করুন</h3>
-      <input id="rphone" type="tel" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
-      <input id="rpass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
-      <button onclick="signup()">রেজিস্ট্রেশন করুন</button>
-      <div class="switch">
-        আগে অ্যাকাউন্ট আছে?
-        <a onclick="showLogin()">লগইন করুন</a>
-      </div>
-    </div>
+<main>
+<section id="authBox" class="card">
+<h3>Login</h3>
+<input id="phoneInput" placeholder="মোবাইল নম্বর"
+style="width:100%;padding:12px;box-sizing:border-box">
+<input id="passInput" type="password" placeholder="Password"
+style="width:100%;padding:12px;box-sizing:border-box;margin-top:10px">
+<button onclick="login()" style="width:100%;margin-top:10px">Login</button>
+<p id="message"></p>
+</section>
 
-    <div id="loginBox" class="hidden">
-      <h3>অ্যাকাউন্টে লগইন করুন</h3>
-      <input id="lphone" type="tel" placeholder="মোবাইল নম্বর">
-      <input id="lpass" type="password" placeholder="পাসওয়ার্ড">
-      <button onclick="signin()">লগইন</button>
-      <div class="switch">
-        অ্যাকাউন্ট নেই?
-        <a onclick="showRegister()">রেজিস্ট্রেশন করুন</a>
-      </div>
-    </div>
+<section id="dashboard" class="hidden">
+<div class="card">
+<h3>স্বাগতম!</h3>
+<p>মোবাইল: <b id="userPhone"></b></p>
+<h3>আপনার ব্যালেন্স: ৳0.00</h3>
+<button onclick="logout()">Logout</button>
+</div>
 
-    <p id="msg"></p>
-  </div>
+<div class="card">
+<h3>Daily Tasks</h3>
+<div id="tasks">টাস্ক লোড হচ্ছে...</div>
+</div>
+</section>
+</main>
 
-  <div class="container hidden" id="dashboard">
-    <h2>Task_income</h2>
-    <div class="info">
-      <p>স্বাগতম!</p>
-      <p>মোবাইল নম্বর: <b id="userPhone"></b></p>
-      <p>আপনার অ্যাকাউন্ট সফলভাবে লগইন হয়েছে।</p>
-    </div>
-    <p>এটি প্রাথমিক ড্যাশবোর্ড। পরবর্তী ধাপে কাজ ও ব্যালেন্সের ব্যবস্থা যোগ করব।</p>
-    <button class="logout" onclick="logout()">লগআউট</button>
-  </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const URL="https://gngbxrnxoroivgwlcisy.supabase.co";
+const KEY="sb_publishable_a6nmJ9WcX0yWMeroAuME7A_IMWqHIGe";
 
-  <!-- Supabase Library -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+const client=window.supabase.createClient(URL,KEY);
 
-  <script>
-    // Supabase connection
-    const SUPABASE_URL = "https://gngbxrnxoroivgwlcisy.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_a6nmJ9WcX0yWMeroAuME7A_IMWqHIGe";
+function normalizePhone(v){
+let p=v.trim().replace(/[\s-]/g,"");
+if(/^01\d{9}$/.test(p))p="88"+p;
+else if(/^\+8801\d{9}$/.test(p))p=p.slice(1);
+if(!/^8801\d{9}$/.test(p))throw Error("সঠিক মোবাইল নম্বর দিন");
+return p;
+}
 
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+function emailFromPhone(p){
+return p+"@taskincome-login.com";
+}
 
-    const $ = (id) => document.getElementById(id);
+async function login(){
+try{
+const phone=normalizePhone(document.getElementById("phoneInput").value);
+const password=document.getElementById("passInput").value;
 
-    function showMessage(message, isError = true) {
-      $("msg").style.color = isError ? "#dc2626" : "#087c52";
-      $("msg").textContent = message;
-    }
+const {data,error}=await client.auth.signInWithPassword({
+email:emailFromPhone(phone),password
+});
+if(error)throw error;
+showDashboard(phone);
+}catch(e){
+document.getElementById("message").textContent=e.message;
+}
+}
 
-    function normalizePhone(value) {
-      let phone = value.trim().replace(/[\s-]/g, "");
+function showDashboard(phone){
+document.getElementById("authBox").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+document.getElementById("userPhone").textContent=phone;
+loadTasks();
+}
 
-      if (/^01\d{9}$/.test(phone)) {
-        phone = "88" + phone;
-      } else if (/^\+8801\d{9}$/.test(phone)) {
-        phone = phone.substring(1);
-      }
+async function loadTasks(){
+const box=document.getElementById("tasks");
+box.textContent="টাস্ক লোড হচ্ছে...";
 
-      if (!/^8801\d{9}$/.test(phone)) {
-        throw new Error("সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।");
-      }
+const {data,error}=await client
+.from("user_tasks")
+.select("id,title,description,reward")
+.eq("is_active",true)
+.order("id");
 
-      return phone;
-    }
+if(error){
+box.textContent="টাস্ক লোড হয়নি: "+error.message;
+return;
+}
 
-    function loginEmail(phone) {
-      return phone + "@taskincome-login.com";
-    }
+if(!data.length){
+box.textContent="এখন কোনো টাস্ক নেই";
+return;
+}
 
-    function showLogin() {
-      $("registerBox").classList.add("hidden");
-      $("loginBox").classList.remove("hidden");
-      showMessage("");
-    }
+box.innerHTML="";
 
-    function showRegister() {
-      $("loginBox").classList.add("hidden");
-      $("registerBox").classList.remove("hidden");
-      showMessage("");
-    }
+data.forEach(task=>{
+const item=document.createElement("div");
+item.className="card task";
 
-    function showDashboard(phone) {
-      $("authBox").classList.add("hidden");
-      $("dashboard").classList.remove("hidden");
-      $("userPhone").textContent = phone || "অজানা";
-    }
+const title=document.createElement("h4");
+title.textContent=task.title;
 
-    function showAuth() {
-      $("dashboard").classList.add("hidden");
-      $("authBox").classList.remove("hidden");
-    }
+const desc=document.createElement("p");
+desc.textContent=task.description||"";
 
-    async function signup() {
-      try {
-        showMessage("অ্যাকাউন্ট তৈরি হচ্ছে...", false);
+const reward=document.createElement("p");
+reward.textContent="পুরস্কার: ৳"+Number(task.reward).toFixed(2);
 
-        const phone = normalizePhone($("rphone").value);
-        const password = $("rpass").value;
+const note=document.createElement("p");
+note.textContent="এটি পরীক্ষামূলক টাস্ক।";
 
-        if (password.length < 6) {
-          throw new Error("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
-        }
+item.append(title,desc,reward,note);
+box.appendChild(item);
+});
+}
 
-        const { data, error } = await supabaseClient.auth.signUp({
-          email: loginEmail(phone),
-          password: password,
-          options: {
-            data: { phone: phone }
-          }
-        });
+async function logout(){
+const {error}=await client.auth.signOut();
+if(error){alert(error.message);return;}
+location.reload();
+}
 
-        if (error) throw error;
-
-        if (data.session) {
-          showDashboard(phone);
-        } else {
-          showMessage(
-            "রেজিস্ট্রেশন হয়েছে। ইমেইল কনফার্মেশন চালু থাকলে সেটি সম্পন্ন করুন।",
-            false
-          );
-        }
-
-      } catch (error) {
-        showMessage(error.message);
-      }
-    }
-
-    async function signin() {
-      try {
-        showMessage("লগইন হচ্ছে...", false);
-
-        const phone = normalizePhone($("lphone").value);
-        const password = $("lpass").value;
-
-        const { data, error } =
-          await supabaseClient.auth.signInWithPassword({
-            email: loginEmail(phone),
-            password: password
-          });
-
-        if (error) throw error;
-
-        showDashboard(phone);
-
-      } catch (error) {
-        showMessage(error.message);
-      }
-    }
-
-    async function logout() {
-      const { error } = await supabaseClient.auth.signOut();
-
-      if (error) {
-        showMessage(error.message);
-        return;
-      }
-
-      showAuth();
-      showRegister();
-    }
-
-    // আগে থেকে লগইন করা থাকলে সেশন দেখাবে
-    async function checkSession() {
-      const { data } = await supabaseClient.auth.getSession();
-
-      if (data.session) {
-        const phone = data.session.user.user_metadata?.phone || "";
-        showDashboard(phone);
-      }
-    }
-
-    checkSession();
-  </script>
-
+async function checkSession(){
+const {data}=await client.auth.getSession();
+if(data.session){
+const phone=data.session.user.user_metadata.phone;
+showDashboard(phone||"");
+}
+}
+checkSession();
+</script>
 </body>
 </html>
