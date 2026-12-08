@@ -2,284 +2,160 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Task_income - Login</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; padding: 20px;
-      min-height: 100vh;
-      background: linear-gradient(135deg,#071b36,#075c55);
-      font-family: Arial, sans-serif;
-      color: #172033;
-      display: flex; justify-content: center; align-items: center;
-    }
-    .container {
-      width: 100%; max-width: 420px;
-      background: white; padding: 26px;
-      border-radius: 18px;
-      box-shadow: 0 12px 35px #0004;
-    }
-    h1 { text-align: center; color: #087c65; margin: 5px 0; }
-    .subtitle { text-align: center; color: #667085; margin-bottom: 24px; }
-    input {
-      width: 100%; padding: 14px; margin: 9px 0;
-      border: 1px solid #ccd3dd; border-radius: 9px;
-      font-size: 16px;
-    }
-    button {
-      width: 100%; padding: 14px; margin-top: 12px;
-      border: 0; border-radius: 9px;
-      background: #087c65; color: white;
-      font-size: 16px; font-weight: bold;
-      cursor: pointer;
-    }
-    button.secondary { background: #e8f4f1; color: #087c65; }
-    button:disabled { opacity: .6; }
-    .hidden { display: none; }
-    #message { text-align: center; margin-top: 14px; font-size: 14px; }
-    .dashboard { text-align: center; }
-    .dashboard h2 { color: #087c65; }
-    .info {
-      background: #effaf6; padding: 16px;
-      border-radius: 10px; margin: 18px 0;
-    }
-    .note { font-size: 12px; color: #667085; line-height: 1.5; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task_income</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf5f0;font-family:Arial;color:#173b2c}
+main{max-width:430px;margin:35px auto;padding:20px}
+.card{background:white;padding:24px;border-radius:18px;box-shadow:0 5px 20px #0001}
+h1{text-align:center;color:#07864e}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #ccc;border-radius:9px;font-size:16px}
+button{width:100%;padding:14px;margin-top:12px;background:#07864e;color:white;border:0;border-radius:9px;font-size:16px;font-weight:bold}
+.secondary{background:#e5f3eb;color:#087c49}
+.hidden{display:none}
+#msg{text-align:center;margin-top:15px}
+.balance{background:#e5f5eb;padding:20px;border-radius:12px;margin:20px 0}
+</style>
 </head>
 <body>
+<main>
+<div class="card">
+<h1>Task_income</h1>
 
-<div class="container">
-  <h1>Task_income</h1>
-  <p class="subtitle">Earn by completing tasks</p>
-
-  <section id="authSection">
-    <div id="loginBox">
-      <h3>Login করো</h3>
-      <input id="loginPhone" type="tel" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
-      <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
-      <button id="loginBtn" onclick="login()">Login</button>
-      <button class="secondary" onclick="showRegister()">নতুন অ্যাকাউন্ট তৈরি করো</button>
-    </div>
-
-    <div id="registerBox" class="hidden">
-      <h3>নতুন অ্যাকাউন্ট</h3>
-      <input id="registerPhone" type="tel" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
-      <input id="registerPassword" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
-      <button id="registerBtn" onclick="register()">Register</button>
-      <button class="secondary" onclick="showLogin()">আগে অ্যাকাউন্ট আছে? Login</button>
-    </div>
-
-    <div id="otpBox" class="hidden">
-      <h3>OTP Verification</h3>
-      <p>তোমার মোবাইলে পাঠানো OTP কোডটি লেখো।</p>
-      <input id="otpCode" type="text" inputmode="numeric" placeholder="৬ সংখ্যার OTP">
-      <button id="otpBtn" onclick="verifyOTP()">OTP Verify করো</button>
-      <button class="secondary" onclick="showRegister()">আবার চেষ্টা করো</button>
-    </div>
-
-    <p id="message"></p>
-  </section>
-
-  <section id="dashboard" class="dashboard hidden">
-    <h2>স্বাগতম!</h2>
-    <p>তুমি সফলভাবে Task_income-এ Login করেছো।</p>
-    <div class="info">
-      <b>তোমার মোবাইল নম্বর:</b>
-      <p id="userPhone"></p>
-      <p>তোমার অ্যাকাউন্ট সক্রিয় আছে।</p>
-    </div>
-    <p class="note">
-      এখনো কোনো আয় বা টাকা জমা হয়নি। পরবর্তী ধাপে নিরাপদ
-      Database ও Task System তৈরি করা হবে।
-    </p>
-    <button onclick="logout()">Logout</button>
-  </section>
+<section id="auth">
+<div id="register">
+<h3>নতুন অ্যাকাউন্ট</h3>
+<input id="rphone" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
+<input id="rpass" type="password" placeholder="Password (কমপক্ষে ৬ অক্ষর)">
+<input id="rconfirm" type="password" placeholder="Confirm Password">
+<button onclick="signup()">Register</button>
+<button class="secondary" onclick="showLogin()">আগে অ্যাকাউন্ট আছে? Login</button>
 </div>
 
+<div id="login" class="hidden">
+<h3>Login</h3>
+<input id="lphone" placeholder="মোবাইল নম্বর">
+<input id="lpass" type="password" placeholder="Password">
+<button onclick="signin()">Login</button>
+<button class="secondary" onclick="showRegister()">নতুন অ্যাকাউন্ট তৈরি</button>
+</div>
+</section>
+
+<section id="dashboard" class="hidden">
+<h2>স্বাগতম Task_income!</h2>
+<p>মোবাইল: <b id="phone"></b></p>
+<div class="balance">
+<small>আপনার মোট আয়</small>
+<h2>৳ 0.00</h2>
+</div>
+<p>আপনার Dashboard প্রস্তুত।</p>
+<button onclick="logout()">Logout</button>
+</section>
+
+<p id="msg"></p>
+</div>
+</main>
+
 <script>
-  // তোমার Supabase Project তথ্য
-  const SUPABASE_URL = "https://gngbxrnxoroivgwlcisy.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_a6nmJ9WcX0yWMeroAuME7A_IMWqHIGe";
+const URL="https://gngbxrnxoroivgwlcisy.supabase.co";
+const KEY="sb_publishable_a6nmJ9WcX0yWMeroAuME7A_IMWqHIGe";
+const db=window.supabase.createClient(URL,KEY);
 
-  const supabase = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+function normalize(v){
+ let p=v.trim().replace(/[\s-]/g,"");
+ if(/^01\d{9}$/.test(p))p="88"+p;
+ else if(/^\+8801\d{9}$/.test(p))p=p.slice(1);
+ if(!/^8801\d{9}$/.test(p))throw Error("সঠিক বাংলাদেশি নম্বর লিখুন");
+ return p;
+}
 
-  let pendingPhone = "";
+// নম্বর থেকে একটি স্থায়ী Login ID তৈরি
+function loginEmail(phone){
+ return phone+"@taskincome-login.com";
+}
 
-  function normalizePhone(value) {
-    let phone = value.trim().replace(/[\s-]/g, "");
+function message(t,error=false){
+ const m=document.getElementById("msg");
+ m.textContent=t;
+ m.style.color=error?"red":"green";
+}
 
-    if (/^01\d{9}$/.test(phone)) {
-      phone = "+88" + phone;
-    } else if (/^8801\d{9}$/.test(phone)) {
-      phone = "+" + phone;
-    }
+function showRegister(){
+ register.classList.remove("hidden");
+ login.classList.add("hidden");
+ message("");
+}
 
-    if (!/^\+8801\d{9}$/.test(phone)) {
-      throw new Error("সঠিক বাংলাদেশি মোবাইল নম্বর দাও।");
-    }
-    return phone;
-  }
+function showLogin(){
+ register.classList.add("hidden");
+ login.classList.remove("hidden");
+ message("");
+}
 
-  function showMessage(text, isError = false) {
-    const el = document.getElementById("message");
-    el.textContent = text;
-    el.style.color = isError ? "#d93025" : "#087c65";
-  }
+async function signup(){
+ try{
+ const p=normalize(rphone.value);
+ const pass=rpass.value;
+ if(pass.length<6)throw Error("Password কমপক্ষে ৬ অক্ষরের হতে হবে");
+ if(pass!==rconfirm.value)throw Error("দুটি Password মিলছে না");
 
-  function showLogin() {
-    loginBox.classList.remove("hidden");
-    registerBox.classList.add("hidden");
-    otpBox.classList.add("hidden");
-    showMessage("");
-  }
+ message("অ্যাকাউন্ট তৈরি হচ্ছে...");
 
-  function showRegister() {
-    loginBox.classList.add("hidden");
-    registerBox.classList.remove("hidden");
-    otpBox.classList.add("hidden");
-    showMessage("");
-  }
+ const {data,error}=await db.auth.signUp({
+  email:loginEmail(p),
+  password:pass,
+  options:{data:{phone:p}}
+ });
+ if(error)throw error;
 
-  async function register() {
-    const btn = document.getElementById("registerBtn");
-    try {
-      btn.disabled = true;
-      showMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");
+ if(data.user && !data.session){
+  message("অ্যাকাউন্ট তৈরি হয়েছে। Email confirmation চালু আছে কি না সেটিংস দেখুন।");
+ }else{
+  message("Registration সফল!");
+  showDashboard(p);
+ }
+ }catch(e){message(e.message,true)}
+}
 
-      const phone = normalizePhone(
-        document.getElementById("registerPhone").value
-      );
-      const password = document.getElementById("registerPassword").value;
+async function signin(){
+ try{
+ const p=normalize(lphone.value);
+ message("Login হচ্ছে...");
+ const {data,error}=await db.auth.signInWithPassword({
+  email:loginEmail(p),
+  password:lpass.value
+ });
+ if(error)throw error;
+ showDashboard(p);
+ }catch(e){message(e.message,true)}
+}
 
-      if (password.length < 6) {
-        throw new Error("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
-      }
+function showDashboard(p){
+ auth.classList.add("hidden");
+ dashboard.classList.remove("hidden");
+ phone.textContent=p;
+ message("");
+}
 
-      const { data, error } = await supabase.auth.signUp({
-        phone: phone,
-        password: password,
-        options: { channel: "sms" }
-      });
+async function logout(){
+ const {error}=await db.auth.signOut();
+ if(error){message(error.message,true);return}
+ dashboard.classList.add("hidden");
+ auth.classList.remove("hidden");
+ showLogin();
+}
 
-      if (error) throw error;
-
-      pendingPhone = phone;
-
-      if (data.session) {
-        showMessage("অ্যাকাউন্ট তৈরি হয়েছে!");
-        showDashboard(data.user);
-      } else {
-        loginBox.classList.add("hidden");
-        registerBox.classList.add("hidden");
-        otpBox.classList.remove("hidden");
-        showMessage("SMS-এ পাঠানো OTP দিয়ে নম্বর যাচাই করো।");
-      }
-
-    } catch (error) {
-      showMessage(error.message, true);
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  async function verifyOTP() {
-    const btn = document.getElementById("otpBtn");
-    try {
-      btn.disabled = true;
-      showMessage("OTP যাচাই হচ্ছে...");
-
-      const token = document.getElementById("otpCode").value.trim();
-
-      if (!/^\d{6}$/.test(token)) {
-        throw new Error("সঠিক ৬ সংখ্যার OTP দাও।");
-      }
-
-      const { data, error } = await supabase.auth.verifyOtp({
-        phone: pendingPhone,
-        token: token,
-        type: "sms"
-      });
-
-      if (error) throw error;
-
-      showMessage("নম্বর যাচাই সফল হয়েছে!");
-      showDashboard(data.user);
-
-    } catch (error) {
-      showMessage(error.message, true);
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  async function login() {
-    const btn = document.getElementById("loginBtn");
-    try {
-      btn.disabled = true;
-      showMessage("Login হচ্ছে...");
-
-      const phone = normalizePhone(
-        document.getElementById("loginPhone").value
-      );
-      const password = document.getElementById("loginPassword").value;
-
-      const { data, error } = await supabase.auth.signInWithPassword({
-        phone: phone,
-        password: password
-      });
-
-      if (error) throw error;
-
-      showMessage("Login সফল হয়েছে!");
-      showDashboard(data.user);
-
-    } catch (error) {
-      showMessage(error.message, true);
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  function showDashboard(user) {
-    document.getElementById("authSection").classList.add("hidden");
-    document.getElementById("dashboard").classList.remove("hidden");
-    document.getElementById("userPhone").textContent =
-      user.phone || "তথ্য পাওয়া যায়নি";
-  }
-
-  async function logout() {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      showMessage(error.message, true);
-      return;
-    }
-    document.getElementById("dashboard").classList.add("hidden");
-    document.getElementById("authSection").classList.remove("hidden");
-    showLogin();
-  }
-
-  // আগে থেকেই Login করা থাকলে Dashboard দেখাবে
-  async function checkSession() {
-    const { data, error } = await supabase.auth.getSession();
-    if (!error && data.session) {
-      showDashboard(data.session.user);
-    }
-  }
-
-  supabase.auth.onAuthStateChange((event, session) => {
-    if (session && event === "SIGNED_IN") {
-      showDashboard(session.user);
-    }
-  });
-
-  checkSession();
+async function check(){
+ const {data}=await db.auth.getSession();
+ if(data.session){
+ const p=data.session.user.user_metadata.phone;
+ if(p)showDashboard(p);
+ }
+}
+check();
 </script>
-
 </body>
 </html>
