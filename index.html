@@ -2,160 +2,241 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Task_income</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#edf5f0;font-family:Arial;color:#173b2c}
-main{max-width:430px;margin:35px auto;padding:20px}
-.card{background:white;padding:24px;border-radius:18px;box-shadow:0 5px 20px #0001}
-h1{text-align:center;color:#07864e}
-input{width:100%;padding:14px;margin:9px 0;border:1px solid #ccc;border-radius:9px;font-size:16px}
-button{width:100%;padding:14px;margin-top:12px;background:#07864e;color:white;border:0;border-radius:9px;font-size:16px;font-weight:bold}
-.secondary{background:#e5f3eb;color:#087c49}
-.hidden{display:none}
-#msg{text-align:center;margin-top:15px}
-.balance{background:#e5f5eb;padding:20px;border-radius:12px;margin:20px 0}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task_income</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f1f5f9;
+      font-family: Arial, sans-serif;
+      color: #172033;
+    }
+    .container {
+      max-width: 420px;
+      margin: 35px auto;
+      background: white;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px #0001;
+    }
+    h2 { text-align: center; color: #087c52; }
+    input, button {
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    input { border: 1px solid #ccd3dc; }
+    button {
+      border: 0;
+      background: #087c52;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.secondary { background: #2563eb; }
+    button.logout { background: #dc2626; }
+    .hidden { display: none; }
+    #msg { text-align: center; color: #dc2626; }
+    .info {
+      background: #ecfdf5;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+    .switch { text-align: center; margin-top: 15px; }
+    .switch a { color: #087c52; cursor: pointer; }
+  </style>
 </head>
 <body>
-<main>
-<div class="card">
-<h1>Task_income</h1>
 
-<section id="auth">
-<div id="register">
-<h3>নতুন অ্যাকাউন্ট</h3>
-<input id="rphone" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
-<input id="rpass" type="password" placeholder="Password (কমপক্ষে ৬ অক্ষর)">
-<input id="rconfirm" type="password" placeholder="Confirm Password">
-<button onclick="signup()">Register</button>
-<button class="secondary" onclick="showLogin()">আগে অ্যাকাউন্ট আছে? Login</button>
-</div>
+  <div class="container" id="authBox">
+    <h2>Task_income</h2>
 
-<div id="login" class="hidden">
-<h3>Login</h3>
-<input id="lphone" placeholder="মোবাইল নম্বর">
-<input id="lpass" type="password" placeholder="Password">
-<button onclick="signin()">Login</button>
-<button class="secondary" onclick="showRegister()">নতুন অ্যাকাউন্ট তৈরি</button>
-</div>
-</section>
+    <div id="registerBox">
+      <h3>নতুন অ্যাকাউন্ট তৈরি করুন</h3>
+      <input id="rphone" type="tel" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
+      <input id="rpass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+      <button onclick="signup()">রেজিস্ট্রেশন করুন</button>
+      <div class="switch">
+        আগে অ্যাকাউন্ট আছে?
+        <a onclick="showLogin()">লগইন করুন</a>
+      </div>
+    </div>
 
-<section id="dashboard" class="hidden">
-<h2>স্বাগতম Task_income!</h2>
-<p>মোবাইল: <b id="phone"></b></p>
-<div class="balance">
-<small>আপনার মোট আয়</small>
-<h2>৳ 0.00</h2>
-</div>
-<p>আপনার Dashboard প্রস্তুত।</p>
-<button onclick="logout()">Logout</button>
-</section>
+    <div id="loginBox" class="hidden">
+      <h3>অ্যাকাউন্টে লগইন করুন</h3>
+      <input id="lphone" type="tel" placeholder="মোবাইল নম্বর">
+      <input id="lpass" type="password" placeholder="পাসওয়ার্ড">
+      <button onclick="signin()">লগইন</button>
+      <div class="switch">
+        অ্যাকাউন্ট নেই?
+        <a onclick="showRegister()">রেজিস্ট্রেশন করুন</a>
+      </div>
+    </div>
 
-<p id="msg"></p>
-</div>
-</main>
+    <p id="msg"></p>
+  </div>
 
-<script>
-const URL="https://gngbxrnxoroivgwlcisy.supabase.co";
-const KEY="sb_publishable_a6nmJ9WcX0yWMeroAuME7A_IMWqHIGe";
-const db=window.supabase.createClient(URL,KEY);
+  <div class="container hidden" id="dashboard">
+    <h2>Task_income</h2>
+    <div class="info">
+      <p>স্বাগতম!</p>
+      <p>মোবাইল নম্বর: <b id="userPhone"></b></p>
+      <p>আপনার অ্যাকাউন্ট সফলভাবে লগইন হয়েছে।</p>
+    </div>
+    <p>এটি প্রাথমিক ড্যাশবোর্ড। পরবর্তী ধাপে কাজ ও ব্যালেন্সের ব্যবস্থা যোগ করব।</p>
+    <button class="logout" onclick="logout()">লগআউট</button>
+  </div>
 
-function normalize(v){
- let p=v.trim().replace(/[\s-]/g,"");
- if(/^01\d{9}$/.test(p))p="88"+p;
- else if(/^\+8801\d{9}$/.test(p))p=p.slice(1);
- if(!/^8801\d{9}$/.test(p))throw Error("সঠিক বাংলাদেশি নম্বর লিখুন");
- return p;
-}
+  <!-- Supabase Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-// নম্বর থেকে একটি স্থায়ী Login ID তৈরি
-function loginEmail(phone){
- return phone+"@taskincome-login.com";
-}
+  <script>
+    // Supabase connection
+    const SUPABASE_URL = "https://gngbxrnxoroivgwlcisy.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_a6nmJ9WcX0yWMeroAuME7A_IMWqHIGe";
 
-function message(t,error=false){
- const m=document.getElementById("msg");
- m.textContent=t;
- m.style.color=error?"red":"green";
-}
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-function showRegister(){
- register.classList.remove("hidden");
- login.classList.add("hidden");
- message("");
-}
+    const $ = (id) => document.getElementById(id);
 
-function showLogin(){
- register.classList.add("hidden");
- login.classList.remove("hidden");
- message("");
-}
+    function showMessage(message, isError = true) {
+      $("msg").style.color = isError ? "#dc2626" : "#087c52";
+      $("msg").textContent = message;
+    }
 
-async function signup(){
- try{
- const p=normalize(rphone.value);
- const pass=rpass.value;
- if(pass.length<6)throw Error("Password কমপক্ষে ৬ অক্ষরের হতে হবে");
- if(pass!==rconfirm.value)throw Error("দুটি Password মিলছে না");
+    function normalizePhone(value) {
+      let phone = value.trim().replace(/[\s-]/g, "");
 
- message("অ্যাকাউন্ট তৈরি হচ্ছে...");
+      if (/^01\d{9}$/.test(phone)) {
+        phone = "88" + phone;
+      } else if (/^\+8801\d{9}$/.test(phone)) {
+        phone = phone.substring(1);
+      }
 
- const {data,error}=await db.auth.signUp({
-  email:loginEmail(p),
-  password:pass,
-  options:{data:{phone:p}}
- });
- if(error)throw error;
+      if (!/^8801\d{9}$/.test(phone)) {
+        throw new Error("সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।");
+      }
 
- if(data.user && !data.session){
-  message("অ্যাকাউন্ট তৈরি হয়েছে। Email confirmation চালু আছে কি না সেটিংস দেখুন।");
- }else{
-  message("Registration সফল!");
-  showDashboard(p);
- }
- }catch(e){message(e.message,true)}
-}
+      return phone;
+    }
 
-async function signin(){
- try{
- const p=normalize(lphone.value);
- message("Login হচ্ছে...");
- const {data,error}=await db.auth.signInWithPassword({
-  email:loginEmail(p),
-  password:lpass.value
- });
- if(error)throw error;
- showDashboard(p);
- }catch(e){message(e.message,true)}
-}
+    function loginEmail(phone) {
+      return phone + "@taskincome-login.com";
+    }
 
-function showDashboard(p){
- auth.classList.add("hidden");
- dashboard.classList.remove("hidden");
- phone.textContent=p;
- message("");
-}
+    function showLogin() {
+      $("registerBox").classList.add("hidden");
+      $("loginBox").classList.remove("hidden");
+      showMessage("");
+    }
 
-async function logout(){
- const {error}=await db.auth.signOut();
- if(error){message(error.message,true);return}
- dashboard.classList.add("hidden");
- auth.classList.remove("hidden");
- showLogin();
-}
+    function showRegister() {
+      $("loginBox").classList.add("hidden");
+      $("registerBox").classList.remove("hidden");
+      showMessage("");
+    }
 
-async function check(){
- const {data}=await db.auth.getSession();
- if(data.session){
- const p=data.session.user.user_metadata.phone;
- if(p)showDashboard(p);
- }
-}
-check();
-</script>
+    function showDashboard(phone) {
+      $("authBox").classList.add("hidden");
+      $("dashboard").classList.remove("hidden");
+      $("userPhone").textContent = phone || "অজানা";
+    }
+
+    function showAuth() {
+      $("dashboard").classList.add("hidden");
+      $("authBox").classList.remove("hidden");
+    }
+
+    async function signup() {
+      try {
+        showMessage("অ্যাকাউন্ট তৈরি হচ্ছে...", false);
+
+        const phone = normalizePhone($("rphone").value);
+        const password = $("rpass").value;
+
+        if (password.length < 6) {
+          throw new Error("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+        }
+
+        const { data, error } = await supabaseClient.auth.signUp({
+          email: loginEmail(phone),
+          password: password,
+          options: {
+            data: { phone: phone }
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+          showDashboard(phone);
+        } else {
+          showMessage(
+            "রেজিস্ট্রেশন হয়েছে। ইমেইল কনফার্মেশন চালু থাকলে সেটি সম্পন্ন করুন।",
+            false
+          );
+        }
+
+      } catch (error) {
+        showMessage(error.message);
+      }
+    }
+
+    async function signin() {
+      try {
+        showMessage("লগইন হচ্ছে...", false);
+
+        const phone = normalizePhone($("lphone").value);
+        const password = $("lpass").value;
+
+        const { data, error } =
+          await supabaseClient.auth.signInWithPassword({
+            email: loginEmail(phone),
+            password: password
+          });
+
+        if (error) throw error;
+
+        showDashboard(phone);
+
+      } catch (error) {
+        showMessage(error.message);
+      }
+    }
+
+    async function logout() {
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        showMessage(error.message);
+        return;
+      }
+
+      showAuth();
+      showRegister();
+    }
+
+    // আগে থেকে লগইন করা থাকলে সেশন দেখাবে
+    async function checkSession() {
+      const { data } = await supabaseClient.auth.getSession();
+
+      if (data.session) {
+        const phone = data.session.user.user_metadata?.phone || "";
+        showDashboard(phone);
+      }
+    }
+
+    checkSession();
+  </script>
+
 </body>
 </html>
